@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172a">
+<title>Catch Quest — Falling Objects Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--bg:#10172a;--panel:#18233b;--panel2:#222f4d;--line:#344462;--muted:#a5b4ce;--text:#f7f9ff;--mint:#72f0c1;--violet:#9b8cff;--gold:#ffd36c;--pink:#ff829d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Nunito,system-ui,sans-serif;background:radial-gradient(circle at 15% 12%,#253b61 0,transparent 34%),radial-gradient(circle at 90% 88%,#31265c 0,transparent 34%),var(--bg);color:var(--text)}
+body{min-height:100vh;display:grid;place-items:center;padding:22px;overflow-x:hidden}
+button{font:inherit}
+.app{width:min(100%,1050px);padding:clamp(17px,3vw,30px);border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(145deg,#1c2943f5,#141f35f7);box-shadow:0 28px 90px #0006}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#b7ffe4,#65dcb3);font-size:29px;box-shadow:0 9px 25px #66e4b344}
+.eyebrow{color:var(--mint);font-size:10px;font-weight:900;letter-spacing:2.4px;text-transform:uppercase}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.05;margin:3px 0 0;font-weight:900;letter-spacing:-1px}
+.header p{color:var(--muted);font-size:13px;margin:6px 0 0}
+.actions{display:flex;gap:9px}
+.icon-btn{width:43px;height:43px;border:1px solid var(--line);border-radius:14px;background:#263652;color:#f3f7ff;font-size:18px;cursor:pointer;transition:.18s}
+.icon-btn:hover{transform:translateY(-2px);background:#344765}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}
+.stat{padding:11px 14px;border-radius:15px;border:1px solid #ffffff12;background:#263550b5;min-width:0}
+.stat-label{color:var(--muted);font-size:10px;letter-spacing:1.5px;font-weight:900;text-transform:uppercase}
+.stat-value{font-size:clamp(20px,3vw,27px);font-weight:900;font-variant-numeric:tabular-nums;margin-top:1px}
+#lives{letter-spacing:2px;color:#ff91aa;font-size:20px;white-space:nowrap}
+.arena{position:relative;overflow:hidden;border:1px solid #65749a;border-radius:21px;background:#152641;box-shadow:inset 0 0 35px #080f20aa,0 15px 35px #0004;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:900/560;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;background:#10182aa8;backdrop-filter:blur(5px);transition:opacity .2s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay-card{width:min(100%,400px);padding:23px 25px;border:1px solid #ffffff25;border-radius:21px;background:#17243beF;box-shadow:0 18px 55px #0006}
+.overlay-emoji{font-size:39px;margin-bottom:3px}
+.overlay-card h2{margin:0 0 6px;font-size:27px;font-weight:900}
+.overlay-card p{margin:0 0 17px;color:#c1cde0;font-size:13px;line-height:1.55}
+.primary{border:0;border-radius:14px;padding:13px 25px;background:linear-gradient(100deg,#a6ffe0,#65dfb5);color:#122a32;font-weight:900;cursor:pointer;box-shadow:0 8px 22px #65dfb533;transition:.18s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:15px}
+.help{font-size:12px;line-height:1.7;color:var(--muted)}
+.help strong{color:#f4f7ff}
+.mobile-controls{display:flex;gap:9px}
+.move-btn{min-width:76px;padding:11px 18px;border:1px solid #455675;border-radius:14px;background:#293955;color:white;font-size:19px;font-weight:900;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.move-btn:active{background:#435779;transform:scale(.96)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:15px;padding:13px 15px;border-radius:14px;background:#101b30a8;border:1px solid #ffffff10}
+.legend-item{display:flex;align-items:center;gap:6px;color:#bdc9dc;font-size:11px;font-weight:700}
+.legend-item b{font-size:16px}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff15;color:#8495b2;font-size:11px}
+@media(max-width:620px){body{padding:10px}.app{border-radius:21px;padding:15px}.header{margin-bottom:15px}.brand-icon{width:45px;height:45px;font-size:24px;border-radius:15px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:9px 11px}.stat-label{font-size:9px}.bottom{justify-content:center}.help{text-align:center;width:100%}.mobile-controls{width:100%}.move-btn{flex:1}.footer{justify-content:center;text-align:center}.legend{justify-content:center;gap:9px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🧺</div>
+      <div><div class="eyebrow">Arcade catch challenge</div><h1>Catch Quest</h1><p>Catch goodies, dodge the bombs, chase your best!</p></div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound">♫</button>
+      <button class="icon-btn" id="pauseBtn" type="button" title="Pause" aria-label="Pause game">Ⅱ</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Game statistics">
+    <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0000</div></div>
+    <div class="stat"><div class="stat-label">Best score</div><div class="stat-value" id="best">0000</div></div>
+    <div class="stat"><div class="stat-label">Level</div><div class="stat-value" id="level">01</div></div>
+    <div class="stat"><div class="stat-label">Lives</div><div class="stat-value" id="lives">❤️❤️❤️</div></div>
+  </section>
+
+  <section class="arena" id="arena" aria-label="Catch Quest game area">
+    <canvas id="game" width="900" height="560" aria-label="Catch falling objects with your basket. Use arrow keys, A and D, or touch controls."></canvas>
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="overlay-emoji" id="overlayEmoji">🧺</div>
+        <h2 id="overlayTitle">Ready to catch?</h2>
+        <p id="overlayText">Move your basket to catch fruit and bonus stars. Avoid bombs and don't let too many goodies fall!</p>
+        <button class="primary" id="startBtn" type="button">Start game</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <div class="help"><strong>← / →</strong> or <strong>A / D</strong> to move &nbsp;·&nbsp; <strong>Mouse / touch</strong> to guide the basket<br>Collect fruit for points. Catch stars for bonuses. Avoid bombs!</div>
+    <div class="mobile-controls">
+      <button class="move-btn" id="leftBtn" type="button" aria-label="Move left">←</button>
+      <button class="move-btn" id="rightBtn" type="button" aria-label="Move right">→</button>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="Object guide">
+    <div class="legend-item"><b>🍎</b> Fruit +10</div>
+    <div class="legend-item"><b>⭐</b> Bonus +25</div>
+    <div class="legend-item"><b>💖</b> Extra life</div>
+    <div class="legend-item"><b>🛡️</b> Shield</div>
+    <div class="legend-item"><b>💣</b> Lose a life</div>
+  </div>
+
+  <footer class="footer"><span>Catch fast. Stack points. Stay alive. ✨</span><span>Best score is saved on this device.</span></footer>
+</main>
+<script>
+(() => {
+'use strict';
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const W = 900, H = 560, FLOOR = 515;
+const scoreEl=$('score'), bestEl=$('best'), levelEl=$('level'), livesEl=$('lives');
+const overlay=$('overlay'), overlayTitle=$('overlayTitle'), overlayText=$('overlayText'), overlayEmoji=$('overlayEmoji'), startBtn=$('startBtn');
+let state='ready', lastTime=0, score=0, best=0, lives=3, level=1, elapsed=0, spawnClock=0, shake=0;
+let objects=[], particles=[], stars=[], floaters=[], combo=0, comboTimer=0, shieldTime=0, pointerActive=false, pointerX=W/2;
+let soundOn=false, audioCtx=null, raf=0;
+const catcher={x:W/2,y:480,w:126,h:54,speed:560};
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const safeStore={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+try{best=Math.max(0,Number(safeStore.get('catchQuestBest','0'))||0)}catch{best=0}
+bestEl.textContent=fmt(best);
+function fmt(n){return String(Math.floor(n)).padStart(4,'0')}
+function initStars(){stars=Array.from({length:75},()=>({x:rand(0,W),y:rand(0,H),r:rand(.6,2.1),a:rand(.2,.8),p:rand(0,6.28)}))}
+initStars();
+function showOverlay(title,text,emoji,button){overlayTitle.textContent=title;overlayText.textContent=text;overlayEmoji.textContent=emoji;startBtn.textContent=button;overlay.classList.remove('hidden')}
+function hideOverlay(){overlay.classList.add('hidden')}
+function tone(freq=440,duration=.08,type='sine',volume=.035){if(!soundOn)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch{}}
+function updateHud(){scoreEl.textContent=fmt(score);bestEl.textContent=fmt(best);levelEl.textContent=String(level).padStart(2,'0');livesEl.textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives))}
+function resetGame(){score=0;lives=3;level=1;elapsed=0;spawnClock=.45;objects=[];particles=[];floaters=[];combo=0;comboTimer=0;shieldTime=0;shake=0;catcher.x=W/2;pointerActive=false;updateHud()}
+function startGame(){if(state==='paused'){state='running';hideOverlay();lastTime=performance.now();return}resetGame();state='running';hideOverlay();lastTime=performance.now();tone(540,.09,'triangle')}
+function pauseGame(){if(state==='running'){state='paused';showOverlay('Take a break','Your basket is waiting. Resume when you are ready.','Ⅱ','Resume')}}
+function endGame(){state='over';const final=score;if(final>best){best=final;safeStore.set('catchQuestBest',String(best))}updateHud();tone(125,.3,'sawtooth',.045);showOverlay('Game over!',`You scored ${fmt(final)} points and reached level ${level}. ${final>=best?'New personal best!':'Can you beat your best score?'}`,'💥','Play again')}
+function spawnObject(){const roll=Math.random();let type='fruit';if(roll<.13)type='bomb';else if(roll<.20)type='star';else if(roll<.245)type='heart';else if(roll<.29)type='shield';const data={fruit:{emoji:['🍎','🍊','🍓','🍋','🍇','🍐','🍑'][Math.floor(Math.random()*7)],r:25,points:10},bomb:{emoji:'💣',r:27,points:0},star:{emoji:'⭐',r:24,points:25},heart:{emoji:'💖',r:25,points:0},shield:{emoji:'🛡️',r:25,points:0}}[type];objects.push({type,...data,x:rand(48,W-48),y:-38,vy:rand(180,255)+level*19,vx:rand(-28,28),rot:rand(-.5,.5),spin:rand(-2,2),phase:rand(0,6.28),r:data.r})}
+function addFloat(x,y,text,color='#fff'){floaters.push({x,y,text,color,life:1,max:1})}
+function burst(x,y,color,count=13){for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),s=rand(65,240);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.35,.8),max:.8,size:rand(3,7),color})}}
+function loseLife(x,y,why){if(shieldTime>0){shieldTime=0;burst(x,y,'#7be9ff',18);addFloat(x,y-15,'SHIELD!','#8feaff');tone(290,.12,'sine');return}lives--;combo=0;comboTimer=0;shake=12;burst(x,y,'#ff6d89',18);addFloat(x,y-15,why,'#ff9bad');tone(115,.22,'sawtooth',.045);updateHud();if(lives<=0)endGame()}
+function collect(o){if(o.type==='bomb'){loseLife(o.x,o.y,'BOOM!');return}combo++;comboTimer=1.65;let points=o.points||0;if(o.type==='fruit'){points+=Math.min(20,(combo-1)*2);tone(570+Math.min(combo,8)*35,.07,'triangle')}if(o.type==='star'){tone(920,.16,'sine');burst(o.x,o.y,'#ffe27a',22);addFloat(o.x,o.y-10,'BONUS +25','#ffe27a')}if(o.type==='heart'){const before=lives;lives=Math.min(5,lives+1);tone(740,.16,'sine');addFloat(o.x,o.y-10,before===lives?'EXTRA HEART!':' +1 LIFE','#ff9dbb');burst(o.x,o.y,'#ff8caf',18)}if(o.type==='shield'){shieldTime=7;tone(680,.18,'sine');addFloat(o.x,o.y-10,'SHIELD 7s','#8beaff');burst(o.x,o.y,'#75e9ff',20)}if(points){const multiplier=combo>=5?2:1;score+=points*multiplier;if(combo>=3)addFloat(o.x,o.y-12,`${combo}× COMBO${multiplier===2?' · DOUBLE':''}`,'#a9ffe0');else addFloat(o.x,o.y-10,`+${points*multiplier}`,'#d9ffe9')}const nextLevel=Math.floor(score/150)+1;if(nextLevel>level){level=nextLevel;addFloat(W/2,130,`LEVEL ${level}!`,'#ffe18a');tone(880,.22,'triangle')}if(score>best){best=score;safeStore.set('catchQuestBest',String(best))}updateHud();burst(o.x,o.y,o.type==='star'?'#ffe27a':o.type==='heart'?'#ff8caf':o.type==='shield'?'#75e9ff':'#9cffd5',12)}
+function update(dt){if(state!=='running')return;elapsed+=dt;level=Math.max(level,Math.floor(score/150)+1);const speedScale=1+Math.min(level-1,12)*.075;const spawnEvery=Math.max(.34,1.05-(level-1)*.055);spawnClock-=dt;if(spawnClock<=0){spawnObject();if(level>=4&&Math.random()<.22)spawnObject();spawnClock=spawnEvery*rand(.78,1.18)}
+if(pointerActive){catcher.x+=(pointerX-catcher.x)*Math.min(1,dt*13)}
+catcher.x=clamp(catcher.x,catcher.w/2+10,W-catcher.w/2-10);
+objects.forEach(o=>{o.y+=o.vy*speedScale*dt;o.x+=o.vx*dt+Math.sin(elapsed*2+o.phase)*13*dt;o.rot+=o.spin*dt});
+for(let i=objects.length-1;i>=0;i--){const o=objects[i];const hitX=Math.abs(o.x-catcher.x)<catcher.w*.43+o.r*.56;const hitY=o.y+o.r*.55>=catcher.y-15&&o.y-o.r*.55<=catcher.y+catcher.h*.35;if(hitX&&hitY){collect(o);objects.splice(i,1);continue}if(o.y-o.r>FLOOR){if(o.type==='fruit'){loseLife(o.x,FLOOR-5,'MISSED!')}objects.splice(i,1)}}
+if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}if(shieldTime>0)shieldTime=Math.max(0,shieldTime-dt);
+particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=390*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
+floaters.forEach(f=>{f.y-=38*dt;f.life-=dt});floaters=floaters.filter(f=>f.life>0);stars.forEach(s=>s.p+=dt*1.5);shake=Math.max(0,shake-dt*30)}
+function drawBackground(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#162944');g.addColorStop(.7,'#172542');g.addColorStop(1,'#23304b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);stars.forEach(s=>{ctx.globalAlpha=s.a*(.65+.35*Math.sin(s.p));ctx.fillStyle='#d8eaff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;ctx.fillStyle='#263b58';ctx.beginPath();ctx.moveTo(0,420);for(let x=0;x<=W;x+=100)ctx.quadraticCurveTo(x+50,385+Math.sin(x*.018)*17,x+100,420);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();ctx.fillStyle='#304d66';ctx.fillRect(0,FLOOR,W,H-FLOOR);ctx.fillStyle='#4a6d7c';ctx.fillRect(0,FLOOR,W,5);ctx.strokeStyle='#73929a55';ctx.lineWidth=2;for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,FLOOR+18);ctx.lineTo(x+18,FLOOR+18);ctx.stroke()}}
+function drawBasket(){const x=catcher.x,y=catcher.y;ctx.save();ctx.translate(x,y);if(shieldTime>0){ctx.strokeStyle='#78eaff';ctx.lineWidth=5;ctx.shadowColor='#62eaff';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(0,-3,79,45,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}ctx.shadowColor='#0007';ctx.shadowBlur=14;ctx.fillStyle='#a96838';ctx.beginPath();ctx.moveTo(-61,-24);ctx.lineTo(61,-24);ctx.lineTo(48,22);ctx.quadraticCurveTo(0,42,-48,22);ctx.closePath();ctx.fill();ctx.shadowBlur=0;const grad=ctx.createLinearGradient(0,-20,0,25);grad.addColorStop(0,'#e6a45e');grad.addColorStop(1,'#a95d35');ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(-57,-19);ctx.lineTo(57,-19);ctx.lineTo(45,20);ctx.quadraticCurveTo(0,36,-45,20);ctx.closePath();ctx.fill();ctx.strokeStyle='#ffd08b';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,-20,60,10,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#f8c17d88';ctx.lineWidth=3;for(let x=-39;x<=39;x+=19){ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x*.72,20);ctx.stroke()}ctx.restore()}
+function drawObject(o){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.shadowColor=o.type==='bomb'?'#ff627e':o.type==='star'?'#ffdb72':'#9df6d0';ctx.shadowBlur=14;ctx.font=`${o.r*1.8}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);ctx.shadowBlur=0;ctx.restore()}
+function render(){ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));drawBackground();objects.forEach(drawObject);drawBasket();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;floaters.forEach(f=>{ctx.globalAlpha=Math.max(0,f.life/f.max);ctx.font='900 19px Nunito, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#16243a';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y)});ctx.globalAlpha=1;if(state==='running'&&combo>=3){ctx.fillStyle='#c9ffe7';ctx.font='900 16px Nunito';ctx.textAlign='left';ctx.fillText(`COMBO ${combo}×`,24,35)}if(shieldTime>0){ctx.fillStyle='#99efff';ctx.font='800 14px Nunito';ctx.textAlign='right';ctx.fillText(`SHIELD ${shieldTime.toFixed(1)}s`,W-24,35)}ctx.restore()}
+function loop(now){const dt=Math.min((now-lastTime)/1000||0,.04);lastTime=now;update(dt);render();raf=requestAnimationFrame(loop)}
+function pointerPos(e){const r=canvas.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width*W,catcher.w/2+10,W-catcher.w/2-10)}
+canvas.addEventListener('pointerdown',e=>{if(state!=='running')return;pointerActive=true;pointerX=pointerPos(e);try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{if(pointerActive&&state==='running')pointerX=pointerPos(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{pointerActive=false}));
+const keys={left:false,right:false};
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(e.code))e.preventDefault();if(e.repeat&&['Space'].includes(e.code))return;if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='Escape'||e.code==='KeyP'){if(state==='running')pauseGame();else if(state==='paused')startGame()}if(e.code==='Enter'&&(state==='ready'||state==='over'))startGame()},{passive:false});
+window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false});
+function bindMoveButton(id,dir){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;try{b.setPointerCapture(e.pointerId)}catch{}});['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false))}
+bindMoveButton('leftBtn','left');bindMoveButton('rightBtn','right');
+// Apply held-key movement separately so it remains smooth across frame rates.
+const baseUpdate=update;
+// Wrap the frame update with continuous keyboard steering.
+const originalLoop=loop;
+function gameLoop(now){const dt=Math.min((now-lastTime)/1000||0,.04);lastTime=now;if(state==='running'){if(keys.left)catcher.x-=catcher.speed*dt;if(keys.right)catcher.x+=catcher.speed*dt;update(dt)}render();raf=requestAnimationFrame(gameLoop)}
+startBtn.addEventListener('click',startGame);$('pauseBtn').addEventListener('click',()=>{if(state==='running')pauseGame();else if(state==='paused')startGame()});$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').style.color=soundOn?'#72f0c1':'#f3f7ff';if(soundOn)tone(660,.08)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pauseGame()});
+resetGame();lastTime=performance.now();raf=requestAnimationFrame(gameLoop);
+})();
+</script>
+</body>
+</html>
